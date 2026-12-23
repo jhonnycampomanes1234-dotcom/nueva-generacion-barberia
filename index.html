@@ -623,6 +623,13 @@
         })
       });
     } catch (error) {
+      if (/Supabase 409:.*"code"\s*:\s*"23505"/s.test(error.message)) {
+        state.booked[barber].push({ date, time: booking.time });
+        showMessage('cli-msg', 'Ese horario acaba de ser reservado por otra persona. Elegí otro horario disponible, por favor.', true);
+        renderSlots();
+        await syncSupabase();
+        return;
+      }
       showMessage('cli-msg', `No se pudo reservar en Supabase: ${error.message}`, true);
       return;
     }
