@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title">
+  <title id="title">Nueva Generación Barbería</title>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8e6a1"/>
+      <stop offset=".48" stop-color="#d4af37"/>
+      <stop offset="1" stop-color="#9d7421"/>
+    </linearGradient>
+  </defs>
+  <circle cx="200" cy="200" r="190" fill="#080808"/>
+  <circle cx="200" cy="200" r="179" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  <circle cx="200" cy="200" r="169" fill="none" stroke="#8d6a25" stroke-width="1.5"/>
+  <path d="M119 137 105 93l43 25 21-55 31 48 31-48 21 55 43-25-14 44" fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"/>
+  <path d="M132 139h136l-13 18H145z" fill="url(#gold)"/>
+  <text x="200" y="252" fill="url(#gold)" font-family="Georgia,serif" font-size="118" font-weight="700" letter-spacing="-13" text-anchor="middle">NG</text>
+  <path d="M103 275h194" stroke="url(#gold)" stroke-width="2"/>
+  <text x="200" y="310" fill="#f3e5b3" font-family="system-ui,sans-serif" font-size="23" font-weight="700" letter-spacing="5" text-anchor="middle">LADY BARBER</text>
+  <text x="200" y="342" fill="#d4af37" font-family="system-ui,sans-serif" font-size="11" font-weight="600" letter-spacing="4" text-anchor="middle">NUEVA GENERACIÓN</text>
+</svg>

@@ -22,7 +22,7 @@
     .logo-box img { width: 100%; height: 100%; object-fit: cover; }
     .brand h1 { margin: 0; color: var(--gold); font-size: 1.15rem; }
     .brand p { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 14px; }
     button, input, select { font: inherit; }
     .tab, .slot { border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
     .tab { padding: 10px 6px; border-radius: 10px; font-weight: 700; }
@@ -52,19 +52,107 @@
     .msg.error { background: #7f1d1d; color: #fee2e2; }
     .note { margin-top: 6px; color: var(--muted); font-size: .76rem; }
     @media (max-width: 380px) { body { padding: 10px; } .header { align-items: flex-start; } .brand h1 { font-size: 1rem; } .btn-sm { padding: 8px; } }
+    body { background: radial-gradient(ellipse at 50% -20%, #282115 0, transparent 48%), var(--bg); }
+    .app { max-width: 680px; }
+    .header { padding: 8px 0 16px; }
+    .logo-box { width: 58px; height: 58px; flex-basis: 58px; border-radius: 50%; background: #080808; }
+    .hero {
+      position: relative; isolation: isolate; overflow: hidden; min-height: 390px;
+      display: grid; place-items: center; margin: 8px 0 14px; padding: 30px 22px;
+      border: 1px solid #6d582a; border-radius: 24px; text-align: center;
+      background: linear-gradient(145deg, rgba(10,11,14,.93), rgba(25,21,15,.9));
+      box-shadow: 0 18px 55px #0008, inset 0 0 55px #d4af3710;
+    }
+    .hero::before, .hero::after {
+      content: ""; position: absolute; z-index: -1; width: 340px; height: 340px;
+      border-radius: 50%; filter: blur(1px); opacity: .48; pointer-events: none;
+    }
+    .hero::before {
+      top: -180px; left: -100px;
+      background: radial-gradient(circle, #d4af3745 0, #d4af370c 38%, transparent 70%);
+      animation: gold-drift 12s ease-in-out infinite alternate;
+    }
+    .hero::after {
+      right: -140px; bottom: -210px;
+      background: radial-gradient(circle, #bc8e3d35 0, #8b68231c 42%, transparent 72%);
+      animation: gold-drift 15s ease-in-out infinite alternate-reverse;
+    }
+    .hero-content { max-width: 480px; }
+    .hero-mark { width: min(45vw, 190px); aspect-ratio: 1; margin: 0 auto 16px; border-radius: 50%; box-shadow: 0 0 38px #d4af3726; }
+    .hero-mark img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+    .eyebrow { color: var(--gold); font-size: .73rem; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .hero h2 { margin: 8px 0; font-size: clamp(1.7rem, 7vw, 2.45rem); line-height: 1.12; }
+    .hero-copy { margin: 0 auto 15px; color: #c8c0b1; font-size: .98rem; line-height: 1.55; }
+    .hero .btn { max-width: 320px; margin: 12px auto 0; padding: 14px 18px; font-size: 1rem; }
+    .hero .btn-gold { box-shadow: 0 8px 26px #d4af3730; }
+    .secondary-actions { display: flex; justify-content: center; margin: 0 0 14px; }
+    .staff-toggle { width: auto; padding: 10px 18px; color: var(--muted); }
+    .staff-auth-card { border-color: #49412f; }
+    .entry-card { border-color: #63522e; }
+    .entry-heading { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+    .profile-summary { color: var(--gold); font-size: .82rem; overflow-wrap: anywhere; }
+    .btn-back { width: auto; margin: 0; flex: 0 0 auto; }
+    .tabs { margin: 0 0 12px; }
+    .card { box-shadow: 0 8px 24px #0002; }
+    .msg { overflow-wrap: anywhere; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #f0d477; outline-offset: 3px;
+    }
+    @keyframes gold-drift {
+      from { transform: translate3d(-12px, 8px, 0) scale(.92); }
+      to { transform: translate3d(24px, 20px, 0) scale(1.12); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+    @media (max-width: 420px) {
+      .hero { min-height: 350px; padding: 24px 16px; }
+      .hero-mark { width: min(48vw, 160px); }
+    }
   </style>
 </head>
 <body>
 <main class="app">
   <header class="header">
     <div class="brand-wrap">
-      <div class="logo-box" id="header-logo" aria-label="Logo">NG</div>
+      <div class="logo-box" id="header-logo" aria-label="Logo Nueva Generación"></div>
       <div class="brand"><h1>Nueva Generación</h1><p>Belgrano 662, Plottier • Turnos c/30 min</p></div>
     </div>
     <a class="btn btn-wa btn-sm" href="https://wa.me/5492996019023" target="_blank" rel="noopener noreferrer">WhatsApp</a>
   </header>
 
-  <section class="card" id="staff-auth">
+  <section class="hero" id="welcome">
+    <div class="hero-content">
+      <div class="hero-mark"><img id="hero-logo-img" src="logo.svg" alt="Emblema Nueva Generación"></div>
+      <span class="eyebrow">Barbería · Plottier</span>
+      <h2>Estilo que habla por vos.</h2>
+      <p class="hero-copy">Cortes y barbería con atención personalizada. Elegí tu servicio y reservá tu próximo turno.</p>
+      <button class="btn btn-gold" id="start-booking" type="button">Sacar turno</button>
+    </div>
+  </section>
+
+  <section class="card entry-card hidden" id="customer-entry">
+    <h2>Empecemos con tus datos</h2>
+    <p class="note">Completalos una vez para continuar con la reserva. No necesitás crear una cuenta.</p>
+    <form id="customer-form">
+      <label for="customer-email">Correo electrónico</label>
+      <input id="customer-email" type="email" autocomplete="email" required placeholder="tu@correo.com">
+      <label for="customer-first-name">Nombre</label>
+      <input id="customer-first-name" autocomplete="given-name" required placeholder="Ej. Lucas">
+      <label for="customer-last-name">Apellido</label>
+      <input id="customer-last-name" autocomplete="family-name" required placeholder="Ej. Pérez">
+      <button class="btn btn-gold" type="submit">Continuar a los turnos</button>
+      <button class="btn btn-ghost" id="customer-back" type="button">Volver al inicio</button>
+    </form>
+    <div id="customer-msg" class="msg hidden" role="status"></div>
+  </section>
+
+  <div class="secondary-actions" id="staff-entry">
+    <button class="btn btn-ghost staff-toggle" id="staff-access-btn" type="button">Acceso para barberos</button>
+  </div>
+
+  <section class="card staff-auth-card hidden" id="staff-auth">
     <h2>Acceso del personal</h2>
     <p class="note">Solo el personal autorizado puede entrar. La administración crea las cuentas desde Supabase.</p>
     <form id="staff-login">
@@ -79,13 +167,19 @@
     <div id="auth-msg" class="msg hidden" role="status"></div>
   </section>
 
-  <nav class="tabs" aria-label="Secciones">
-    <button class="tab active" data-view="cliente" type="button">Cliente</button>
-    <button class="tab hidden" data-view="barbero" type="button">Barbero</button>
-    <button class="tab hidden" data-view="anita" type="button">Admin</button>
+  <nav class="tabs hidden" id="staff-tabs" aria-label="Secciones del personal">
+    <button class="tab active" data-view="barbero" type="button">Barbero</button>
+    <button class="tab hidden" data-view="anita" type="button">Administración</button>
   </nav>
 
-  <section id="view-cliente">
+  <section id="view-cliente" class="hidden">
+    <div class="card entry-card">
+      <div class="entry-heading">
+        <div><h2>Reservá tu turno</h2><div class="profile-summary" id="client-profile-summary"></div></div>
+        <button class="btn btn-ghost btn-back" id="change-customer" type="button">Cambiar datos</button>
+      </div>
+      <p class="note">Elegí barbero, servicio, fecha y horario. El teléfono sigue siendo obligatorio. El correo se guarda asociado al turno para uso del personal.</p>
+    </div>
     <div class="card">
       <h2>Lista de precios</h2>
       <div class="price-row"><span>Corte</span><strong>$25.000</strong></div>
@@ -113,12 +207,11 @@
       <input id="cli-date" type="date">
       <label>Horarios libres (cada 30 min)</label>
       <div id="slots" class="slots"></div>
-      <label for="cli-nombre">Nombre</label><input id="cli-nombre" autocomplete="given-name" placeholder="Ej. Lucas">
-      <label for="cli-apellido">Apellido</label><input id="cli-apellido" autocomplete="family-name" placeholder="Ej. Pérez">
       <label for="cli-tel">Teléfono (para cruzar transferencia)</label><input id="cli-tel" type="tel" autocomplete="tel" placeholder="Ej. 2996019023">
       <button class="btn btn-gold" id="book-btn" type="button">Confirmar turno</button>
       <div id="cli-msg" class="msg hidden" role="status"></div>
     </div>
+    <button class="btn btn-ghost" id="client-home" type="button">Volver al inicio</button>
   </section>
 
   <section id="view-barbero" class="hidden">
@@ -178,6 +271,8 @@
   let state = loadState();
   let authSession = null;
   let staffProfile = null;
+  let customerProfile = null;
+  let staffAuthOpen = false;
 
   function loadState() {
     try {
@@ -240,11 +335,13 @@
     const isAdmin = ['admin', 'barber_admin'].includes(profile?.role);
     document.querySelector('[data-view="barbero"]').classList.toggle('hidden', !isBarber);
     document.querySelector('[data-view="anita"]').classList.toggle('hidden', !isAdmin);
-    $('staff-login').classList.toggle('hidden', Boolean(profile));
+    $('staff-tabs').classList.toggle('hidden', !profile);
+    $('staff-entry').classList.toggle('hidden', Boolean(profile));
+    $('staff-auth').classList.toggle('hidden', !profile && !staffAuthOpen);
     $('staff-session').classList.toggle('hidden', !profile);
     $('staff-name').textContent = profile ? `Sesión: ${email} (${isAdmin ? 'Admin' : profile.barber})` : '';
     if (!profile && ['barbero', 'anita'].includes(document.querySelector('.tab.active')?.dataset.view)) {
-      showView('cliente');
+      showView('welcome');
     }
   }
 
@@ -261,6 +358,7 @@
     }
     setStaffAccess(rows[0], authSession.user.email || '');
     await syncSupabase();
+    showView(['admin', 'barber_admin'].includes(rows[0].role) ? 'anita' : 'barbero');
   }
 
   async function signIn(event) {
@@ -290,7 +388,9 @@
     state.booked = { jhonny: [], anita: [] };
     state.cuts = [];
     state.closings = [];
+    staffAuthOpen = false;
     setStaffAccess();
+    showView('welcome');
     renderSlots();
     syncSupabase();
     showMessage('auth-msg', 'Sesión cerrada.');
@@ -340,7 +440,7 @@
         ? `&barber=eq.${encodeURIComponent(staffProfile.barber)}`
         : '';
       const [appointments, cuts] = await Promise.all([
-        supabaseRequest(`appointments?select=barber,appointment_date,appointment_time,service,customer_name,customer_phone&status=eq.booked&appointment_date=gte.${today}${barberFilter}&order=appointment_date.asc,appointment_time.asc`),
+        supabaseRequest(`appointments?select=barber,appointment_date,appointment_time,service,customer_name,customer_phone,customer_email&status=eq.booked&appointment_date=gte.${today}${barberFilter}&order=appointment_date.asc,appointment_time.asc`),
         supabaseRequest(`cuts?select=barber,service,amount,tip,pay,customer&cut_date=eq.${today}`)
       ]);
       state.booked = { jhonny: [], anita: [] };
@@ -354,7 +454,7 @@
         barber: row.barber, service: row.service, amount: row.amount,
         tip: row.tip, pay: row.pay, client: row.customer
       }));
-      if (staffProfile.role === 'admin') {
+      if (['admin', 'barber_admin'].includes(staffProfile.role)) {
         const closings = await supabaseRequest('closings?select=closing_date,cash_amount,transfer_amount,total_amount&order=closing_date.desc');
         state.closings = closings.map(row => ({
           date: new Date(row.closing_date).toLocaleString('es-AR'),
@@ -376,14 +476,11 @@
   function renderLogo() {
     const box = $('header-logo');
     box.replaceChildren();
-    if (state.logo) {
-      const image = document.createElement('img');
-      image.src = state.logo;
-      image.alt = 'Logo Nueva Generación';
-      box.append(image);
-    } else {
-      box.textContent = 'NG';
-    }
+    const image = document.createElement('img');
+    image.src = state.logo || 'logo.svg';
+    image.alt = 'Logo Nueva Generación';
+    box.append(image);
+    $('hero-logo-img').src = image.src;
     $('logo-url').value = /^https?:\/\//i.test(state.logo) ? state.logo : '';
   }
 
@@ -424,11 +521,28 @@
   }
 
   function showView(name) {
-    document.querySelectorAll('main section').forEach(section => section.classList.toggle('hidden', section.id !== `view-${name}`));
+    const publicStep = ['welcome', 'customer-entry'].includes(name);
+    document.querySelectorAll('[id^="view-"]').forEach(section =>
+      section.classList.toggle('hidden', section.id !== `view-${name}`)
+    );
+    $('welcome').classList.toggle('hidden', name !== 'welcome');
+    $('customer-entry').classList.toggle('hidden', name !== 'customer-entry');
+    $('staff-entry').classList.toggle('hidden', name !== 'welcome' || Boolean(staffProfile));
+    $('staff-auth').classList.toggle('hidden', !staffProfile && !(staffAuthOpen && name === 'welcome'));
+    $('staff-tabs').classList.toggle('hidden', !staffProfile || publicStep);
     document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === name));
+    if (name === 'customer-entry' && customerProfile) {
+      $('customer-email').value = customerProfile.email;
+      $('customer-first-name').value = customerProfile.firstName;
+      $('customer-last-name').value = customerProfile.lastName;
+    }
     if (name === 'cliente') { renderSlots(); syncSupabase(); }
     if (name === 'barbero') renderBarber();
     if (name === 'anita') renderAnita();
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    });
   }
 
   function renderSlots() {
@@ -474,12 +588,12 @@
   async function bookAppointment() {
     const barber = $('cli-barber').value;
     const [service] = $('cli-service').value.split('|');
-    const nombre = $('cli-nombre').value.trim();
-    const apellido = $('cli-apellido').value.trim();
+    const nombre = customerProfile?.firstName || '';
+    const apellido = customerProfile?.lastName || '';
     const tel = $('cli-tel').value.trim();
     const date = $('cli-date').value;
-    if (!state.selectedSlot || !date || !nombre || !apellido || !tel) {
-      showMessage('cli-msg', 'Completá fecha, horario, nombre, apellido y teléfono.', true);
+    if (!customerProfile?.email || !nombre || !apellido || !state.selectedSlot || !date || !tel) {
+      showMessage('cli-msg', 'Completá tus datos, fecha, horario y teléfono para reservar.', true);
       return;
     }
     if (date < new Date().toLocaleDateString('en-CA')) {
@@ -504,6 +618,7 @@
           service,
           customer_name: `${nombre} ${apellido}`,
           customer_phone: tel,
+          customer_email: customerProfile.email,
           status: 'booked'
         })
       });
@@ -517,8 +632,6 @@
       return;
     }
     showMessage('cli-msg', `Turno reservado con ${barber.toUpperCase()} a las ${booking.time} para ${nombre} ${apellido} (${tel}).`);
-    $('cli-nombre').value = '';
-    $('cli-apellido').value = '';
     $('cli-tel').value = '';
     renderSlots();
   }
@@ -617,7 +730,7 @@
   }
 
   async function closeCash() {
-    if (staffProfile?.role !== 'admin') {
+    if (!['admin', 'barber_admin'].includes(staffProfile?.role)) {
       showMessage('anita-msg', 'Solo administración puede cerrar la caja.', true);
       return;
     }
@@ -639,6 +752,38 @@
   $('book-btn').addEventListener('click', bookAppointment);
   $('barb-ig').addEventListener('change', saveIg);
   $('cut-btn').addEventListener('click', addCut);
+  $('start-booking').addEventListener('click', () => showView('customer-entry'));
+  $('customer-form').addEventListener('submit', event => {
+    event.preventDefault();
+    customerProfile = {
+      email: $('customer-email').value.trim().toLowerCase(),
+      firstName: $('customer-first-name').value.trim(),
+      lastName: $('customer-last-name').value.trim()
+    };
+    if (!customerProfile.email || !customerProfile.firstName || !customerProfile.lastName) {
+      showMessage('customer-msg', 'Completá correo, nombre y apellido para continuar.', true);
+      return;
+    }
+    $('customer-msg').classList.add('hidden');
+    $('client-profile-summary').textContent = `${customerProfile.firstName} ${customerProfile.lastName} · ${customerProfile.email}`;
+    showView('cliente');
+  });
+  $('staff-access-btn').addEventListener('click', () => {
+    staffAuthOpen = !staffAuthOpen;
+    showView('welcome');
+    if (staffAuthOpen) {
+      $('staff-auth').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('staff-email').focus({ preventScroll: true });
+    }
+  });
+  $('customer-back').addEventListener('click', () => showView('welcome'));
+  $('change-customer').addEventListener('click', () => showView('customer-entry'));
+  $('client-home').addEventListener('click', () => {
+    customerProfile = null;
+    $('customer-form').reset();
+    $('cli-tel').value = '';
+    showView('welcome');
+  });
   $('logo-file').addEventListener('change', setLogoFile);
   $('logo-apply').addEventListener('click', applyLogoUrl);
   $('logo-clear').addEventListener('click', clearLogo);

@@ -1,9 +1,14 @@
-# Nueva Generacion - Barberia
+# Nueva Generación — Barbería
 
-Static site package for deployment to Netlify.
+Sitio de reservas publicado en GitHub Pages:
+https://jhonnycampomanes1234-dotcom.github.io/nueva-generacion-barberia/
 
-## Deploy
+## Actualización de Supabase
 
-Upload `netlify-deploy.zip` to Netlify Drop, or extract it and upload the folder containing `index.html`, `_headers`, and `netlify.toml`.
+La nueva reserva guarda el correo del cliente en `appointments.customer_email`. Antes de usar la versión actualizada, ejecutar una vez el contenido de `supabase-customer-email-migration.sql` en Supabase → SQL Editor.
 
-The Supabase publishable key in `index.html` is intended for browser use. Never add a Supabase secret or service-role key to this repository.
+## Publicación
+
+GitHub Pages publica automáticamente la carpeta raíz de la rama `main`.
+
+La clave publishable de Supabase en `index.html` está diseñada para uso en el navegador. Nunca agregar una clave `secret` ni `service_role` a este repositorio.
