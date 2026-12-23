@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1115">
+  <title>Nueva Generación — Barbería</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1115; --card: #181b22; --surface: #20242e; --text: #f3f4f6;
+      --muted: #9ca3af; --gold: #d4af37; --green: #16a34a; --blue: #2563eb;
+      --red: #dc2626; --border: #2c313d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    .app { max-width: 540px; margin: 0 auto; }
+    .header, .brand-wrap, .row { display: flex; align-items: center; gap: 10px; }
+    .header { justify-content: space-between; margin-bottom: 14px; }
+    .brand-wrap { min-width: 0; }
+    .logo-box { width: 50px; height: 50px; flex: 0 0 50px; overflow: hidden; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--gold); font-weight: 800; }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h1 { margin: 0; color: var(--gold); font-size: 1.15rem; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    button, input, select { font: inherit; }
+    .tab, .slot { border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
+    .tab { padding: 10px 6px; border-radius: 10px; font-weight: 700; }
+    .tab.active { border-color: var(--gold); background: var(--gold); color: #111; }
+    .card { margin-bottom: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+    h2 { margin: 0 0 10px; font-size: 1rem; }
+    label { display: block; margin: 8px 0 4px; color: var(--muted); font-size: .8rem; }
+    input, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+    .row input { flex: 1; min-width: 130px; }
+    .btn { width: 100%; margin-top: 10px; padding: 11px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-sm { width: auto; margin: 0; padding: 8px 12px; font-size: .82rem; text-decoration: none; white-space: nowrap; }
+    .btn-gold { background: var(--gold); color: #111; }
+    .btn-wa { display: inline-block; background: var(--green); color: white; text-align: center; }
+    .btn-blue { background: var(--blue); color: white; }
+    .btn-ghost { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    .btn-danger { background: var(--red); color: white; }
+    .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .slot { padding: 8px 4px; border-radius: 8px; font-size: .82rem; }
+    .slot:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+    .slot.selected { background: var(--gold); color: #111; font-weight: 700; }
+    .price-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: .9rem; }
+    .price-row:last-child { border-bottom: 0; }
+    .badge { display: inline-block; margin: 0 4px 4px 0; padding: 3px 8px; border-radius: 999px; background: var(--surface); color: var(--gold); font-size: .75rem; }
+    .item { margin-bottom: 8px; padding: 10px; border-radius: 10px; background: var(--surface); font-size: .88rem; overflow-wrap: anywhere; }
+    .hidden { display: none !important; }
+    .msg { margin-top: 8px; padding: 10px; border-radius: 8px; background: #14532d; color: #dcfce7; font-size: .86rem; }
+    .msg.error { background: #7f1d1d; color: #fee2e2; }
+    .note { margin-top: 6px; color: var(--muted); font-size: .76rem; }
+    @media (max-width: 380px) { body { padding: 10px; } .header { align-items: flex-start; } .brand h1 { font-size: 1rem; } .btn-sm { padding: 8px; } }
+  </style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="brand-wrap">
+      <div class="logo-box" id="header-logo" aria-label="Logo">NG</div>
+      <div class="brand"><h1>Nueva Generación</h1><p>Belgrano 662, Plottier • Turnos c/30 min</p></div>
+    </div>
+    <a class="btn btn-wa btn-sm" href="https://wa.me/5492996019023" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+  </header>
+
+  <section class="card" id="staff-auth">
+    <h2>Acceso del personal</h2>
+    <p class="note">Solo el personal autorizado puede entrar. La administración crea las cuentas desde Supabase.</p>
+    <form id="staff-login">
+      <label for="staff-email">Correo</label><input id="staff-email" type="email" autocomplete="username" required>
+      <label for="staff-password">Contraseña</label><input id="staff-password" type="password" autocomplete="current-password" required>
+      <button class="btn btn-gold" type="submit">Iniciar sesión</button>
+    </form>
+    <div id="staff-session" class="hidden">
+      <span id="staff-name" class="note"></span>
+      <button class="btn btn-ghost" id="staff-logout" type="button">Cerrar sesión</button>
+    </div>
+    <div id="auth-msg" class="msg hidden" role="status"></div>
+  </section>
+
+  <nav class="tabs" aria-label="Secciones">
+    <button class="tab active" data-view="cliente" type="button">Cliente</button>
+    <button class="tab hidden" data-view="barbero" type="button">Barbero</button>
+    <button class="tab hidden" data-view="anita" type="button">Admin</button>
+  </nav>
+
+  <section id="view-cliente">
+    <div class="card">
+      <h2>Lista de precios</h2>
+      <div class="price-row"><span>Corte</span><strong>$25.000</strong></div>
+      <div class="price-row"><span>Corte y barba express</span><strong>$30.000</strong></div>
+      <div class="price-row"><span>Corte y barba tradicional</span><strong>$40.000</strong></div>
+      <div class="price-row"><span>Solo barba</span><strong>$15.000</strong></div>
+      <div class="price-row"><span>Mechas (a consultar)</span><strong>$60.000 – $100.000</strong></div>
+      <div class="price-row"><span>Global (a consultar)</span><strong>$100.000 – $200.000</strong></div>
+    </div>
+    <div class="card">
+      <h2>Reservar turno</h2>
+      <label for="cli-barber">Elegí barbero</label>
+      <select id="cli-barber"><option value="jhonny">Jhonny</option><option value="anita">Anita</option></select>
+      <p class="note">Instagram: <a id="cli-ig" href="https://instagram.com/Jhonny.barber7" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">@Jhonny.barber7</a></p>
+      <label for="cli-service">Servicio</label>
+      <select id="cli-service">
+        <option value="Corte|25000">Corte — $25.000</option>
+        <option value="Corte y barba express|30000">Corte y barba express — $30.000</option>
+        <option value="Corte y barba tradicional|40000">Corte y barba tradicional — $40.000</option>
+        <option value="Solo barba|15000">Solo barba — $15.000</option>
+        <option value="Mechas|60000">Mechas (a consultar) — desde $60.000</option>
+        <option value="Global|100000">Global (a consultar) — desde $100.000</option>
+      </select>
+      <label for="cli-date">Fecha del turno</label>
+      <input id="cli-date" type="date">
+      <label>Horarios libres (cada 30 min)</label>
+      <div id="slots" class="slots"></div>
+      <label for="cli-nombre">Nombre</label><input id="cli-nombre" autocomplete="given-name" placeholder="Ej. Lucas">
+      <label for="cli-apellido">Apellido</label><input id="cli-apellido" autocomplete="family-name" placeholder="Ej. Pérez">
+      <label for="cli-tel">Teléfono (para cruzar transferencia)</label><input id="cli-tel" type="tel" autocomplete="tel" placeholder="Ej. 2996019023">
+      <button class="btn btn-gold" id="book-btn" type="button">Confirmar turno</button>
+      <div id="cli-msg" class="msg hidden" role="status"></div>
+    </div>
+  </section>
+
+  <section id="view-barbero" class="hidden">
+    <div class="card">
+      <h2>Panel Barbero (solo lo tuyo)</h2>
+      <label for="barb-ig">Tu Instagram (editable)</label><input id="barb-ig" autocomplete="off">
+      <label for="barb-service">Anotar corte realizado</label>
+      <select id="barb-service">
+        <option value="Corte|25000">Corte — $25.000</option>
+        <option value="Corte y barba express|30000">Corte y barba express — $30.000</option>
+        <option value="Corte y barba tradicional|40000">Corte y barba tradicional — $40.000</option>
+        <option value="Solo barba|15000">Solo barba — $15.000</option>
+        <option value="Mechas|80000">Mechas — $80.000</option>
+        <option value="Global|150000">Global — $150.000</option>
+      </select>
+      <label for="barb-pay">Medio de pago</label>
+      <select id="barb-pay"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option></select>
+      <label for="barb-tip">Propina (100% para el barbero)</label><input id="barb-tip" type="number" value="0" min="0" step="500">
+      <label for="barb-client">Cliente (Nombre, Apellido y Teléfono)</label><input id="barb-client" placeholder="Ej. Martín Gómez - 299...">
+      <button class="btn btn-gold" id="cut-btn" type="button">Guardar corte</button>
+      <div id="barb-msg" class="msg hidden" role="status"></div>
+    </div>
+    <div class="card"><h2>Mis turnos reservados</h2><div id="barb-bookings"></div></div>
+    <div class="card"><h2>Mis cortes y propinas de hoy</h2><div id="barb-summary"></div><div id="barb-list"></div></div>
+  </section>
+
+  <section id="view-anita" class="hidden">
+    <div class="card">
+      <h2>Logo de la barbería (editable)</h2>
+      <label for="logo-file">Elegir imagen desde tu galería o archivos</label><input id="logo-file" type="file" accept="image/*">
+      <label for="logo-url">O pegar URL directa de imagen</label>
+      <div class="row"><input id="logo-url" type="url" placeholder="https://..."><button class="btn btn-gold btn-sm" id="logo-apply" type="button">Usar URL</button><button class="btn btn-ghost btn-sm" id="logo-clear" type="button">Quitar logo</button></div>
+      <p class="note">El logo se guarda en este navegador con localStorage.</p>
+    </div>
+    <div class="card"><h2>Caja en vivo (Anita)</h2><div id="anita-totals"></div><button class="btn btn-blue" id="close-cash" type="button">Cerrar caja del día</button><div id="anita-msg" class="msg hidden" role="status"></div></div>
+    <div class="card"><h2>Cruce de transferencias (Nombre, Apellido, Tel)</h2><div id="anita-transfers"></div></div>
+    <div class="card"><h2>Cierres guardados</h2><div id="anita-closings"></div></div>
+  </section>
+</main>
+
+<script>
+  'use strict';
+  const STORAGE_KEY = 'ng_barberia_v1';
+  const SUPABASE_URL = 'https://luoxjqswemqysocvgvyl.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_0MGZp3F2umPbqdr9EK0OSA_zX60b5Qh';
+  const TIMES = ['10:30','11:00','11:30','12:00','12:30','13:00','13:30','18:00','18:30','19:00','19:30','20:00','20:30','21:00','21:30'];
+  const DEFAULT_STATE = {
+    logo: '',
+    ig: { jhonny: '@Jhonny.barber7', anita: '@Ladybarber_generacion' },
+    booked: { jhonny: [], anita: [] },
+    selectedSlot: null,
+    cuts: [],
+    closings: []
+  };
+  const cloneDefaults = () => JSON.parse(JSON.stringify(DEFAULT_STATE));
+  const $ = id => document.getElementById(id);
+  let state = loadState();
+  let authSession = null;
+  let staffProfile = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return cloneDefaults();
+      const saved = JSON.parse(raw);
+      return {
+        ...cloneDefaults(),
+        logo: typeof saved.logo === 'string' ? saved.logo : '',
+        ig: { ...DEFAULT_STATE.ig, ...(saved.ig || {}) }
+      };
+    } catch (error) {
+      console.error('No se pudieron leer los datos guardados:', error);
+      return cloneDefaults();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ logo: state.logo, ig: state.ig }));
+      return true;
+    } catch (error) {
+      console.error('No se pudieron guardar los datos:', error);
+      alert('No se pudo guardar. Si elegiste una imagen muy pesada, probá con una más liviana o una URL.');
+      return false;
+    }
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char]);
+  }
+  function money(value) { return Number(value || 0).toLocaleString('es-AR'); }
+  function showMessage(id, text, error = false) {
+    const node = $(id);
+    node.textContent = text;
+    node.classList.toggle('error', error);
+    node.classList.remove('hidden');
+  }
+
+  async function authRequest(path, body) {
+    const response = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.msg || result.message || result.error_description || 'No se pudo iniciar sesión.');
+    return result;
+  }
+
+  function setStaffAccess(profile = null, email = '') {
+    staffProfile = profile;
+    const isBarber = ['barber', 'barber_admin'].includes(profile?.role);
+    const isAdmin = ['admin', 'barber_admin'].includes(profile?.role);
+    document.querySelector('[data-view="barbero"]').classList.toggle('hidden', !isBarber);
+    document.querySelector('[data-view="anita"]').classList.toggle('hidden', !isAdmin);
+    $('staff-login').classList.toggle('hidden', Boolean(profile));
+    $('staff-session').classList.toggle('hidden', !profile);
+    $('staff-name').textContent = profile ? `Sesión: ${email} (${isAdmin ? 'Admin' : profile.barber})` : '';
+    if (!profile && ['barbero', 'anita'].includes(document.querySelector('.tab.active')?.dataset.view)) {
+      showView('cliente');
+    }
+  }
+
+  async function loadStaffProfile() {
+    if (!authSession?.access_token || !authSession?.user?.id) {
+      setStaffAccess();
+      return;
+    }
+    const rows = await supabaseRequest(
+      `staff_profiles?select=role,barber&user_id=eq.${encodeURIComponent(authSession.user.id)}`
+    );
+    if (!rows.length || !['admin', 'barber', 'barber_admin'].includes(rows[0].role)) {
+      throw new Error('Esta cuenta no tiene acceso de personal asignado.');
+    }
+    setStaffAccess(rows[0], authSession.user.email || '');
+    await syncSupabase();
+  }
+
+  async function signIn(event) {
+    event.preventDefault();
+    try {
+      const session = await authRequest('token?grant_type=password', {
+        email: $('staff-email').value.trim(),
+        password: $('staff-password').value
+      });
+      authSession = session;
+      sessionStorage.setItem('ng_staff_session', JSON.stringify(session));
+      await loadStaffProfile();
+      showMessage('auth-msg', 'Sesión iniciada.');
+    } catch (error) {
+      authSession = null;
+      staffProfile = null;
+      sessionStorage.removeItem('ng_staff_session');
+      setStaffAccess();
+      showMessage('auth-msg', error.message, true);
+    }
+  }
+
+  function signOut() {
+    authSession = null;
+    staffProfile = null;
+    sessionStorage.removeItem('ng_staff_session');
+    state.booked = { jhonny: [], anita: [] };
+    state.cuts = [];
+    state.closings = [];
+    setStaffAccess();
+    renderSlots();
+    syncSupabase();
+    showMessage('auth-msg', 'Sesión cerrada.');
+  }
+
+  async function supabaseRequest(path, options = {}) {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...options,
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${authSession?.access_token || SUPABASE_PUBLISHABLE_KEY}`,
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      }
+    });
+    if (!response.ok) {
+      let detail = '';
+      try { detail = await response.text(); } catch {}
+      throw new Error(`Supabase ${response.status}: ${detail}`);
+    }
+    if (response.status === 204) return null;
+    return response.json();
+  }
+
+  async function syncSupabase() {
+    try {
+      const today = new Date().toLocaleDateString('en-CA');
+      const slots = await supabaseRequest('rpc/get_public_slots', {
+        method: 'POST',
+        body: JSON.stringify({ p_date: $('cli-date').value || today })
+      });
+      state.booked = { jhonny: [], anita: [] };
+      slots.forEach(row => {
+        state.booked[row.barber].push({
+          date: $('cli-date').value || today,
+          time: row.appointment_time
+        });
+      });
+      renderSlots();
+      if (!staffProfile) {
+        state.cuts = [];
+        state.closings = [];
+        return;
+      }
+
+      const barberFilter = staffProfile.role === 'barber'
+        ? `&barber=eq.${encodeURIComponent(staffProfile.barber)}`
+        : '';
+      const [appointments, cuts] = await Promise.all([
+        supabaseRequest(`appointments?select=barber,appointment_date,appointment_time,service,customer_name,customer_phone&status=eq.booked&appointment_date=gte.${today}${barberFilter}&order=appointment_date.asc,appointment_time.asc`),
+        supabaseRequest(`cuts?select=barber,service,amount,tip,pay,customer&cut_date=eq.${today}`)
+      ]);
+      state.booked = { jhonny: [], anita: [] };
+      appointments.forEach(row => state.booked[row.barber].push({
+        date: row.appointment_date,
+        time: row.appointment_time,
+        service: row.service,
+        client: `${row.customer_name} - ${row.customer_phone}`
+      }));
+      state.cuts = cuts.map(row => ({
+        barber: row.barber, service: row.service, amount: row.amount,
+        tip: row.tip, pay: row.pay, client: row.customer
+      }));
+      if (staffProfile.role === 'admin') {
+        const closings = await supabaseRequest('closings?select=closing_date,cash_amount,transfer_amount,total_amount&order=closing_date.desc');
+        state.closings = closings.map(row => ({
+          date: new Date(row.closing_date).toLocaleString('es-AR'),
+          ef: row.cash_amount, tr: row.transfer_amount, total: row.total_amount
+        }));
+      }
+      renderBarber();
+      renderAnita();
+    } catch (error) {
+      console.error('Error sincronizando Supabase:', error);
+      if (!staffProfile) {
+        state.booked = { jhonny: [], anita: [] };
+        renderSlots();
+      }
+      showMessage('cli-msg', 'No se pudo consultar Supabase. Revisá la conexión o la configuración del proyecto.', true);
+    }
+  }
+
+  function renderLogo() {
+    const box = $('header-logo');
+    box.replaceChildren();
+    if (state.logo) {
+      const image = document.createElement('img');
+      image.src = state.logo;
+      image.alt = 'Logo Nueva Generación';
+      box.append(image);
+    } else {
+      box.textContent = 'NG';
+    }
+    $('logo-url').value = /^https?:\/\//i.test(state.logo) ? state.logo : '';
+  }
+
+  function setLogoFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('Elegí un archivo de imagen válido.');
+      event.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.addEventListener('load', () => {
+      state.logo = String(reader.result || '');
+      if (saveState()) renderLogo();
+    });
+    reader.addEventListener('error', () => alert('No se pudo leer la imagen.'));
+    reader.readAsDataURL(file);
+  }
+
+  function applyLogoUrl() {
+    const url = $('logo-url').value.trim();
+    if (!url) return;
+    try {
+      const parsed = new URL(url);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Protocolo no permitido');
+      state.logo = parsed.href;
+      if (saveState()) renderLogo();
+    } catch {
+      alert('Ingresá una URL válida que comience con https:// o http://.');
+    }
+  }
+
+  function clearLogo() {
+    state.logo = '';
+    $('logo-file').value = '';
+    if (saveState()) renderLogo();
+  }
+
+  function showView(name) {
+    document.querySelectorAll('main section').forEach(section => section.classList.toggle('hidden', section.id !== `view-${name}`));
+    document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.view === name));
+    if (name === 'cliente') { renderSlots(); syncSupabase(); }
+    if (name === 'barbero') renderBarber();
+    if (name === 'anita') renderAnita();
+  }
+
+  function renderSlots() {
+    const barber = $('cli-barber').value;
+    const date = $('cli-date').value;
+    const previousSelection = state.selectedSlot;
+    const rawIg = String(state.ig[barber] || '').replace(/^@/, '');
+    const cleanIg = rawIg.replace(/[^a-zA-Z0-9._]/g, '');
+    const igLink = $('cli-ig');
+    igLink.textContent = cleanIg ? `@${cleanIg}` : 'Instagram no configurado';
+    igLink.href = cleanIg ? `https://instagram.com/${encodeURIComponent(cleanIg)}` : '#';
+    const taken = new Set((state.booked[barber] || [])
+      .filter(booking => !booking.date || booking.date === date)
+      .map(booking => booking.time));
+    const container = $('slots');
+    container.replaceChildren();
+    state.selectedSlot = null;
+    TIMES.forEach(time => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'slot';
+      button.textContent = time;
+      button.disabled = taken.has(time);
+      button.setAttribute('aria-pressed', 'false');
+      if (time === previousSelection && !button.disabled) {
+        button.classList.add('selected');
+        button.setAttribute('aria-pressed', 'true');
+        state.selectedSlot = time;
+      }
+      button.addEventListener('click', () => {
+        container.querySelectorAll('.slot').forEach(slot => {
+          slot.classList.remove('selected');
+          slot.setAttribute('aria-pressed', 'false');
+        });
+        button.classList.add('selected');
+        button.setAttribute('aria-pressed', 'true');
+        state.selectedSlot = time;
+      });
+      container.append(button);
+    });
+  }
+
+  async function bookAppointment() {
+    const barber = $('cli-barber').value;
+    const [service] = $('cli-service').value.split('|');
+    const nombre = $('cli-nombre').value.trim();
+    const apellido = $('cli-apellido').value.trim();
+    const tel = $('cli-tel').value.trim();
+    const date = $('cli-date').value;
+    if (!state.selectedSlot || !date || !nombre || !apellido || !tel) {
+      showMessage('cli-msg', 'Completá fecha, horario, nombre, apellido y teléfono.', true);
+      return;
+    }
+    if (date < new Date().toLocaleDateString('en-CA')) {
+      showMessage('cli-msg', 'No podés reservar una fecha anterior a hoy.', true);
+      return;
+    }
+    state.booked[barber] ||= [];
+    if (state.booked[barber].some(booking => (!booking.date || booking.date === date) && booking.time === state.selectedSlot)) {
+      showMessage('cli-msg', 'Ese horario acaba de ocuparse. Elegí otro, por favor.', true);
+      renderSlots();
+      return;
+    }
+    const booking = { date, time: state.selectedSlot, client: `${nombre} ${apellido} - ${tel}`, service };
+    try {
+      await supabaseRequest('appointments', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          barber,
+          appointment_date: date,
+          appointment_time: state.selectedSlot,
+          service,
+          customer_name: `${nombre} ${apellido}`,
+          customer_phone: tel,
+          status: 'booked'
+        })
+      });
+    } catch (error) {
+      showMessage('cli-msg', `No se pudo reservar en Supabase: ${error.message}`, true);
+      return;
+    }
+    state.booked[barber].push(booking);
+    if (!saveState()) {
+      state.booked[barber].pop();
+      return;
+    }
+    showMessage('cli-msg', `Turno reservado con ${barber.toUpperCase()} a las ${booking.time} para ${nombre} ${apellido} (${tel}).`);
+    $('cli-nombre').value = '';
+    $('cli-apellido').value = '';
+    $('cli-tel').value = '';
+    renderSlots();
+  }
+
+  function renderBarber() {
+    if (!['barber', 'barber_admin'].includes(staffProfile?.role)) return;
+    const user = staffProfile.barber;
+    $('barb-ig').value = state.ig[user] || '';
+    const bookings = (state.booked[user] || []).slice().sort((a, b) =>
+      `${a.date || ''} ${a.time}`.localeCompare(`${b.date || ''} ${b.time}`)
+    );
+    $('barb-bookings').innerHTML = bookings.map(booking =>
+      `<div class="item"><strong>${escapeHtml(booking.date || '')} ${escapeHtml(booking.time)}</strong> — ${escapeHtml(booking.service)}<br>${escapeHtml(booking.client)}</div>`
+    ).join('') || '<p class="note">Sin turnos reservados.</p>';
+    const mine = state.cuts.filter(cut => cut.barber === user);
+    const total = mine.reduce((sum, cut) => sum + Number(cut.amount || 0), 0);
+    const tips = mine.reduce((sum, cut) => sum + Number(cut.tip || 0), 0);
+    $('barb-summary').innerHTML =
+      `<span class="badge">Cortes: $${money(total)}</span><span class="badge">Propinas (100% tuyas): $${money(tips)}</span>`;
+    $('barb-list').innerHTML = mine.map(cut =>
+      `<div class="item"><strong>${escapeHtml(cut.service)}</strong> — $${money(cut.amount)} (${escapeHtml(cut.pay)})<br>Propina: $${money(cut.tip)} • ${escapeHtml(cut.client)}</div>`
+    ).join('') || '<p class="note">Sin cortes cargados hoy.</p>';
+  }
+
+  function saveIg() {
+    if (!['barber', 'barber_admin'].includes(staffProfile?.role)) return;
+    const user = staffProfile.barber;
+    let value = $('barb-ig').value.trim().replace(/^@+/, '');
+    value = value.replace(/[^a-zA-Z0-9._]/g, '');
+    state.ig[user] = value ? `@${value}` : '';
+    if (saveState()) renderSlots();
+  }
+
+  async function addCut() {
+    if (!['barber', 'barber_admin'].includes(staffProfile?.role)) {
+      showMessage('barb-msg', 'Iniciá sesión como barbero para cargar un corte.', true);
+      return;
+    }
+    const barber = staffProfile.barber;
+    const [service, amount] = $('barb-service').value.split('|');
+    const tip = Number($('barb-tip').value);
+    if (!Number.isFinite(tip) || tip < 0) {
+      showMessage('barb-msg', 'La propina debe ser un monto válido igual o mayor que cero.', true);
+      return;
+    }
+    const cut = {
+      barber, service, amount: Number(amount), tip,
+      pay: $('barb-pay').value,
+      client: $('barb-client').value.trim() || 'Sin datos'
+    };
+    try {
+      await supabaseRequest('cuts', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          barber,
+          service,
+          amount: cut.amount,
+          tip,
+          pay: cut.pay,
+          customer: cut.client,
+          cut_date: new Date().toLocaleDateString('en-CA')
+        })
+      });
+    } catch (error) {
+      showMessage('barb-msg', `No se pudo guardar en Supabase: ${error.message}`, true);
+      return;
+    }
+    state.cuts.push(cut);
+    if (!saveState()) {
+      state.cuts.pop();
+      return;
+    }
+    $('barb-tip').value = 0;
+    $('barb-client').value = '';
+    showMessage('barb-msg', 'Corte guardado.');
+    renderBarber();
+    renderAnita();
+  }
+
+  function renderAnita() {
+    const cash = state.cuts.filter(cut => cut.pay === 'efectivo').reduce((sum, cut) => sum + Number(cut.amount || 0), 0);
+    const transfersTotal = state.cuts.filter(cut => cut.pay === 'transferencia').reduce((sum, cut) => sum + Number(cut.amount || 0), 0);
+    const tips = state.cuts.reduce((sum, cut) => sum + Number(cut.tip || 0), 0);
+    $('anita-totals').innerHTML =
+      `<div class="price-row"><span>Efectivo (cortes)</span><strong>$${money(cash)}</strong></div>` +
+      `<div class="price-row"><span>Transferencia (cortes)</span><strong>$${money(transfersTotal)}</strong></div>` +
+      `<div class="price-row"><span>Total caja cortes</span><strong>$${money(cash + transfersTotal)}</strong></div>` +
+      `<div class="price-row"><span>Propinas (aparte, 100% barberos)</span><strong>$${money(tips)}</strong></div>`;
+    $('anita-transfers').innerHTML = state.cuts.filter(cut => cut.pay === 'transferencia').map(cut =>
+      `<div class="item"><strong>${escapeHtml(cut.client)}</strong> — $${money(cut.amount)} (${escapeHtml(cut.barber)})</div>`
+    ).join('') || '<p class="note">Sin transferencias hoy.</p>';
+    $('anita-closings').innerHTML = state.closings.slice().reverse().map(closing =>
+      `<div class="item"><strong>${escapeHtml(closing.date)}</strong> — Total: $${money(closing.total)} (Ef: $${money(closing.ef)} / Tr: $${money(closing.tr)})</div>`
+    ).join('') || '<p class="note">Todavía no cerraste caja.</p>';
+  }
+
+  async function closeCash() {
+    if (staffProfile?.role !== 'admin') {
+      showMessage('anita-msg', 'Solo administración puede cerrar la caja.', true);
+      return;
+    }
+    try {
+      const closing = await supabaseRequest('rpc/close_daily_cash', {
+        method: 'POST',
+        body: '{}'
+      });
+      await syncSupabase();
+      showMessage('anita-msg', `Caja cerrada. Total: $${money(closing.total_amount)}.`);
+    } catch (error) {
+      showMessage('anita-msg', `No se pudo cerrar la caja: ${error.message}`, true);
+    }
+  }
+
+  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showView(tab.dataset.view)));
+  $('cli-barber').addEventListener('change', () => { renderSlots(); syncSupabase(); });
+  $('cli-date').addEventListener('change', () => { renderSlots(); syncSupabase(); });
+  $('book-btn').addEventListener('click', bookAppointment);
+  $('barb-ig').addEventListener('change', saveIg);
+  $('cut-btn').addEventListener('click', addCut);
+  $('logo-file').addEventListener('change', setLogoFile);
+  $('logo-apply').addEventListener('click', applyLogoUrl);
+  $('logo-clear').addEventListener('click', clearLogo);
+  $('close-cash').addEventListener('click', closeCash);
+  $('staff-login').addEventListener('submit', signIn);
+  $('staff-logout').addEventListener('click', signOut);
+  const today = new Date();
+  const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  $('cli-date').min = localToday;
+  $('cli-date').value = localToday;
+  renderLogo();
+  renderSlots();
+  saveState();
+  try {
+    const savedSession = sessionStorage.getItem('ng_staff_session');
+    if (savedSession) {
+      authSession = JSON.parse(savedSession);
+      loadStaffProfile().catch(error => {
+        console.error('No se pudo restaurar la sesión:', error);
+        signOut();
+        showMessage('auth-msg', error.message, true);
+      });
+    } else {
+      syncSupabase();
+    }
+  } catch (error) {
+    console.error('No se pudo restaurar la sesión:', error);
+    signOut();
+  }
+  setInterval(() => syncSupabase(), 30000);
+</script>
+</body>
+</html>
