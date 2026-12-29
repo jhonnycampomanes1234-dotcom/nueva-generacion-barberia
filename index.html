@@ -237,8 +237,10 @@
       <label>Horarios libres (cada 30 min)</label>
       <div id="slots" class="slots"></div>
       <label for="cli-tel">Teléfono (para cruzar transferencia)</label><input id="cli-tel" type="tel" autocomplete="tel" placeholder="Ej. 2996019023">
+      <p class="note">Al confirmar, se abrirá WhatsApp con el aviso preparado para Anita. El mensaje se envía solo si tocás “Enviar”.</p>
       <button class="btn btn-gold" id="book-btn" type="button">Confirmar turno</button>
       <div id="cli-msg" class="msg hidden" role="status"></div>
+      <a id="whatsapp-notify-link" class="btn btn-wa hidden" target="_blank" rel="noopener noreferrer">Avisar a Anita por WhatsApp</a>
     </div>
     <button class="btn btn-ghost" id="client-home" type="button">Volver al inicio</button>
   </section>
@@ -686,6 +688,8 @@
       return;
     }
     const booking = { date, time: state.selectedSlot, client: `${nombre} ${apellido} - ${tel}`, service };
+    $('whatsapp-notify-link').classList.add('hidden');
+    const whatsappWindow = window.open('about:blank', '_blank');
     try {
       await supabaseRequest('appointments', {
         method: 'POST',
@@ -703,21 +707,45 @@
       });
     } catch (error) {
       if (/Supabase 409:.*"code"\s*:\s*"23505"/s.test(error.message)) {
+        whatsappWindow?.close();
         state.booked[barber].push({ date, time: booking.time });
         showMessage('cli-msg', 'Ese horario acaba de ser reservado por otra persona. Elegí otro horario disponible, por favor.', true);
         renderSlots();
         await syncSupabase();
         return;
       }
+      whatsappWindow?.close();
       showMessage('cli-msg', `No se pudo reservar en Supabase: ${error.message}`, true);
       return;
     }
     state.booked[barber].push(booking);
     if (!saveState()) {
       state.booked[barber].pop();
+      whatsappWindow?.close();
       return;
     }
-    showMessage('cli-msg', `Turno reservado con ${barber.toUpperCase()} a las ${booking.time} para ${nombre} ${apellido} (${tel}).`);
+    const barberName = barber === 'jhonny' ? 'Jhonny' : 'Anita';
+    const dateLabel = new Date(`${date}T12:00:00Z`).toLocaleDateString('es-AR', {
+      day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC'
+    });
+    const message = [
+      'Hola Anita, acabo de reservar un turno:',
+      `Cliente: ${nombre} ${apellido}`,
+      `Barbero: ${barberName}`,
+      `Servicio: ${service}`,
+      `Día: ${dateLabel}`,
+      `Hora: ${booking.time}`,
+      `Teléfono: ${tel}`
+    ].join('\n');
+    const whatsappUrl = `https://wa.me/5492996019023?text=${encodeURIComponent(message)}`;
+    $('whatsapp-notify-link').href = whatsappUrl;
+    if (whatsappWindow && !whatsappWindow.closed) {
+      whatsappWindow.location.href = whatsappUrl;
+      showMessage('cli-msg', `Turno reservado con ${barberName} el ${dateLabel} a las ${booking.time}. Se abrió WhatsApp con el aviso preparado; tocá “Enviar” para avisarle a Anita.`);
+    } else {
+      showMessage('cli-msg', `Turno reservado con ${barberName} el ${dateLabel} a las ${booking.time}. Abrí WhatsApp con el botón de abajo y tocá “Enviar” para avisarle a Anita.`);
+      $('whatsapp-notify-link').classList.remove('hidden');
+    }
     $('cli-tel').value = '';
     renderSlots();
   }
